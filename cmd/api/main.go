@@ -30,6 +30,8 @@ func main() {
 		log.Fatalf("db open: %v", err)
 	}
 	defer db.Close()
+	db.SetMaxOpenConns(25)
+	db.SetMaxIdleConns(5)
 	if err := db.Ping(); err != nil {
 		log.Fatalf("db ping: %v", err)
 	}
@@ -42,11 +44,12 @@ func main() {
 	projectSvc := services.NewProjectService(projectRepo)
 	taskSvc := services.NewTaskService(taskRepo, projectRepo)
 
+	healthHandler := handlers.NewHealthHandler()
 	authHandler := handlers.NewAuthHandler(authSvc)
 	projectHandler := handlers.NewProjectHandler(projectSvc)
 	taskHandler := handlers.NewTaskHandler(taskSvc)
 
-	handler := routes.Routes(cfg, authHandler, projectHandler, taskHandler)
+	handler := routes.Routes(cfg, healthHandler, authHandler, projectHandler, taskHandler)
 	srv := &http.Server{
 		Addr:    ":" + cfg.ServerPort,
 		Handler: handler,

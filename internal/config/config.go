@@ -1,11 +1,14 @@
 package config
 
 import (
+	"log"
 	"os"
 	"strconv"
 
 	"github.com/joho/godotenv"
 )
+
+const defaultJWTSecret = "change-me-in-production"
 
 // Config holds application configuration loaded from environment variables.
 type Config struct {
@@ -36,6 +39,11 @@ func Load() (*Config, error) {
 		}
 	}
 
+	secret := getEnv("JWT_SECRET", defaultJWTSecret)
+	if secret == defaultJWTSecret {
+		log.Println("warning: JWT_SECRET is the default value; set a strong secret in production")
+	}
+
 	return &Config{
 		ServerPort: port,
 		DBHost:     getEnv("DB_HOST", "localhost"),
@@ -44,7 +52,7 @@ func Load() (*Config, error) {
 		DBPassword: getEnv("DB_PASSWORD", "postgres"),
 		DBName:     getEnv("DB_NAME", "taskdb"),
 		DBSSLMode:  getEnv("DB_SSLMODE", "disable"),
-		JWTSecret:  getEnv("JWT_SECRET", "change-me-in-production"),
+		JWTSecret:  secret,
 		JWTExpiry:  jwtExpiry,
 	}, nil
 }

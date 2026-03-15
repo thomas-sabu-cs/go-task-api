@@ -13,6 +13,7 @@ import (
 
 var (
 	ErrInvalidCredentials = errors.New("invalid email or password")
+	ErrEmailExists        = errors.New("email already registered")
 )
 
 // AuthService handles authentication (register, login, JWT).
@@ -26,8 +27,17 @@ func NewAuthService(userRepo repositories.UserRepository, cfg *config.Config) *A
 	return &AuthService{userRepo: userRepo, cfg: cfg}
 }
 
-// Register creates a user and returns the user (no token in this scaffold; caller may call Login).
+// GetUser returns a user by ID (for /auth/me). Password is populated but caller must not expose it.
+func (s *AuthService) GetUser(id int) (*models.User, error) {
+	return s.userRepo.GetByID(id)
+}
+
+// Register creates a user and returns the user. Returns ErrEmailExists if email is already taken.
 func (s *AuthService) Register(input models.UserCreateInput) (*models.User, error) {
+	existing, _ := s.userRepo.GetByEmail(input.Email)
+	if existing != nil {
+		return nil, ErrEmailExists
+	}
 	hash, err := bcrypt.GenerateFromPassword([]byte(input.Password), bcrypt.DefaultCost)
 	if err != nil {
 		return nil, err

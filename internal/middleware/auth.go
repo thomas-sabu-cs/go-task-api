@@ -25,6 +25,10 @@ func AuthMiddleware(jwtSecret string) func(http.Handler) http.Handler {
 				next.ServeHTTP(w, r)
 				return
 			}
+			if r.URL.Path == "/health" && r.Method == http.MethodGet {
+				next.ServeHTTP(w, r)
+				return
+			}
 			auth := r.Header.Get("Authorization")
 			if auth == "" || !strings.HasPrefix(auth, "Bearer ") {
 				http.Error(w, `{"error":"missing or invalid authorization header"}`, http.StatusUnauthorized)

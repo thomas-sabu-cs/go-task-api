@@ -69,9 +69,10 @@ migrations/              → SQL up/down (init schema)
 
 | Method   | Path                     | Auth   | Description                    |
 |----------|--------------------------|--------|--------------------------------|
-| POST     | /auth/register           | No     | Register user (email, password)|
+| GET      | /health                  | No     | Health check; returns `{"status":"ok"}` |
+| POST     | /auth/register           | No     | Register user (email, password); 409 if email exists |
 | POST     | /auth/login              | No     | Login; returns JWT + user      |
-| GET      | /auth/me                 | Yes    | Current user (e.g. user_id)    |
+| GET      | /auth/me                 | Yes    | Current user (full user object) |
 | GET      | /projects                | Yes    | List current user's projects   |
 | POST     | /projects                | Yes    | Create project                 |
 | GET      | /projects/{id}           | Yes    | Get project                    |

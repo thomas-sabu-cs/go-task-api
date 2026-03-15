@@ -10,9 +10,12 @@ import (
 )
 
 // Routes sets up HTTP routes and returns the root handler.
-func Routes(cfg *config.Config, auth *handlers.AuthHandler, projects *handlers.ProjectHandler, tasks *handlers.TaskHandler) http.Handler {
+func Routes(cfg *config.Config, health *handlers.HealthHandler, auth *handlers.AuthHandler, projects *handlers.ProjectHandler, tasks *handlers.TaskHandler) http.Handler {
 	mux := http.NewServeMux()
 	authMW := middleware.AuthMiddleware(cfg.JWTSecret)
+
+	// Health (no auth)
+	mux.HandleFunc("GET /health", health.Get)
 
 	// Public
 	mux.HandleFunc("POST /auth/register", auth.Register)
